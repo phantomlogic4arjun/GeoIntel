@@ -1,11 +1,11 @@
 import json
 import sqlite3
-from pathlib import Path
+from geointel.paths import PROJECT_ROOT
 
-from registry.models import MCPServer, MCPTool
+from geointel.registry.models import MCPServer, MCPTool
 
 
-DATABASE_PATH = Path(__file__).parent / "registry.db"
+DATABASE_PATH = PROJECT_ROOT / "data" / "registry.db"
 
 
 def get_connection():

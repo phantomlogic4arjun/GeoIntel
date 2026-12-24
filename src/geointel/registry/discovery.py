@@ -2,18 +2,18 @@
 import asyncio
 import uuid
 
-from pathlib import Path
+from geointel.paths import PROJECT_ROOT
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from registry.models import MCPTool
-from registry.database import (
+from geointel.registry.models import MCPTool
+from geointel.registry.database import (
     get_registered_servers,
     save_discovered_tools,
 )
 
-from registry.database import (
+from geointel.registry.database import (
     get_registered_servers,
     save_discovered_tools,
     update_server_status,
@@ -22,7 +22,6 @@ from registry.database import (
 )
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 async def discover_server_tools(server):

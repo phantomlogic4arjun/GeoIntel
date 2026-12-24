@@ -1,4 +1,4 @@
-from registry.database import search_tools
+from geointel.registry.database import search_tools
 
 search_terms = ["earthquake", "event", "category"]
 

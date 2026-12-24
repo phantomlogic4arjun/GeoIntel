@@ -1,8 +1,8 @@
-from registry.database import (
+from geointel.registry.database import (
     initialize_database,
     register_server,
 )
-from registry.models import MCPServer
+from geointel.registry.models import MCPServer
 
 
 initialize_database()

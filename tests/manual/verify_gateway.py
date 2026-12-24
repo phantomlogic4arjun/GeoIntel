@@ -1,5 +1,5 @@
 import asyncio
-from gateway.executor import execute_request
+from geointel.gateway.executor import execute_request
 
 
 async def main():

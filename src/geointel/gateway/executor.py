@@ -1,17 +1,16 @@
 import asyncio
-from pathlib import Path
+from geointel.paths import PROJECT_ROOT
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from registry.database import (
+from geointel.registry.database import (
     get_tool_by_name,
     record_server_error,
 )
 from jsonschema import validate, ValidationError
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 async def _execute_registered_tool(
     tool: dict,
@@ -124,6 +123,93 @@ async def execute_request(request: dict):
             str(error),
         )
         raise
+
+
+async def execute_plan(decision: dict):
+    """
+    Execute all tools in an LLM-generated execution plan.
+
+    Each tool executes independently. A failure in one tool
+    does not prevent the remaining tools from executing.
+    """
+    if not isinstance(decision, dict):
+        raise ValueError("Execution plan must be a dictionary")
+
+    planned_tools = decision.get("tools")
+
+    if not isinstance(planned_tools, list):
+        raise ValueError("Execution plan must contain a tools list")
+
+    results = []
+
+    for index, planned_tool in enumerate(planned_tools, start=1):
+        if not isinstance(planned_tool, dict):
+            results.append({
+                "index": index,
+                "status": "error",
+                "error": "Invalid tool entry",
+            })
+            continue
+
+        tool_id = planned_tool.get("tool_id")
+        arguments = planned_tool.get("arguments", {})
+
+        print(
+            f"\nExecuting tool {index}/{len(planned_tools)}: "
+            f"{tool_id}",
+            flush=True,
+        )
+
+        try:
+            if not isinstance(tool_id, str) or not tool_id:
+                raise ValueError("Missing tool_id")
+
+            if not isinstance(arguments, dict):
+                raise ValueError("Tool arguments must be a dictionary")
+
+            result = await execute_request({
+                "tool_name": tool_id,
+                "arguments": arguments,
+            })
+
+            results.append({
+                "index": index,
+                "tool_id": tool_id,
+                "arguments": arguments,
+                "status": "success",
+                "result": result,
+            })
+
+            print(f"Tool completed: {tool_id}", flush=True)
+
+        except Exception as error:
+            results.append({
+                "index": index,
+                "tool_id": tool_id,
+                "arguments": arguments,
+                "status": "error",
+                "error": str(error),
+            })
+
+            print(
+                f"Tool failed: {tool_id} — {error}",
+                flush=True,
+            )
+
+    successful = sum(
+        item["status"] == "success" for item in results
+    )
+
+    failed = len(results) - successful
+
+    print("\nEXECUTION SUMMARY")
+    print("=" * 50)
+    print("Total tools:", len(results))
+    print("Successful:", successful)
+    print("Failed:", failed)
+
+    return results
+
 
 
 if __name__ == "__main__":

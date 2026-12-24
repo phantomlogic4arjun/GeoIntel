@@ -1,13 +1,13 @@
 
 import asyncio
 
-from agents.agent import discover_capabilities, select_capability
-from agents.report import (
+from geointel.agents.agent import discover_capabilities, select_capability
+from geointel.agents.report import (
     parse_earthquake_results,
     generate_earthquake_report,
 )
-from gateway.executor import execute_request
-from agents.map import generate_earthquake_map
+from geointel.gateway.executor import execute_request
+from geointel.agents.map import generate_earthquake_map
 
 
 async def main():
