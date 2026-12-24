@@ -1,0 +1,15 @@
+[project]
+name = "geointel"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "folium>=1.0.0",
+    "jsonschema>=4.26.0",
+    "mcp[cli]>=2.4.1",
+    "ollama>=0.6.5",
+]
+
+[tool.uv.workspace]
+members = [
+    "mcp_servers/natural_events",
+]
